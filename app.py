@@ -94,31 +94,7 @@ st.markdown(
         color: #31333F !important;
     }}
 
-    /* Banner Superior Oficial */
-    .biobank-banner {{
-        width: 100%;
-        min-height: 150px;
-        box-sizing: border-box;
-        background-image:
-            linear-gradient(
-                90deg,
-                rgba(75, 20, 60, 0.25),
-                rgba(97, 33, 71, 0.45)
-            ),
-            url("https://githubusercontent.com");
-        background-size: cover;
-        background-position: center;
-        border-radius: 0 0 18px 18px;
-        margin: 0 0 24px 0;
-        padding: 28px 32px;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        justify-content: center;
-        text-align: right;
-        box-shadow: 0 8px 24px rgba(74, 43, 117, 0.15);
-    }}
-
+       /* Banner Superior Oficial */
     .biobank-banner {{
         width: 100%;
         min-height: 150px;
@@ -140,9 +116,9 @@ st.markdown(
         align-items: flex-end;
         justify-content: center;
         text-align: right;
-        color: white;
         box-shadow: 0 8px 24px rgba(74, 43, 117, 0.15);
     }}
+
 
     /* Barra Lateral */
     [data-testid="stSidebar"], [data-testid="stSidebar"] > div:first-child {{
