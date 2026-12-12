@@ -94,7 +94,7 @@ st.markdown(
         color: #31333F !important;
     }}
 
-       /* Banner Superior Oficial */
+         /* Banner Superior Oficial */
     .biobank-banner {{
         width: 100%;
         min-height: 150px;
@@ -116,7 +116,8 @@ st.markdown(
         align-items: flex-end;
         justify-content: center;
         text-align: right;
-        box-shadow: 0 8px 24px rgba(74, 43, 117, 0.15);
+        color: white;
+        box-shadow: 0 8px 24px rgba(74, 43, 117, 0.12);
     }}
 
 
@@ -2639,16 +2640,6 @@ st.sidebar.caption("Banco SQLite • dados persistentes")
 
 st.markdown(
     """
-    <div style="background-color: #f0f7f6; padding: 14px 20px; border-radius: 8px; border-left: 5px solid #16857a; margin-bottom: 20px;">
-        <h3 style="color: #16857a; margin: 0;">BIOBANK - NATALIA</h3>
-        <p style="color: #555; margin: 4px 0 0 0; font-size: 0.95em;">Gestão integrada de cepas, identificação e armazenamento.</p>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-st.markdown(
-    """
     <div class="biobank-banner">
         <h1>BIOBANK - NATALIA</h1>
         <p>Gestão integrada de cepas, identificação e armazenamento.</p>
@@ -2656,6 +2647,7 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
 
 if pagina == "Dashboard":
     pagina_dashboard()
