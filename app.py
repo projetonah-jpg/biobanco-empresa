@@ -731,8 +731,12 @@ def mostrar_login():
     with centro:
         with st.form("formulario_login"):
             usuario = st.text_input("Usuário", placeholder="Digite seu usuário")
-            senha = st.text_input("Senha", type="password", placeholder="Digite sua senha")
-            entrar = st.form_submit_button("Entrar", type="primary", use_container_width=True)
+            senha = st.text_input(
+                "Senha", type="password", placeholder="Digite sua senha"
+            )
+            entrar = st.form_submit_button(
+                "Entrar", type="primary", use_container_width=True
+            )
 
         st.markdown(
             '<div class="texto-rodape">Acesso restrito ao laboratório de microbiologia.</div>',
@@ -740,9 +744,9 @@ def mostrar_login():
         )
 
         if entrar:
-            if hmac.compare_digest(usuario.strip(), USUARIO_PADRAO) and hmac.compare_digest(
-                senha, SENHA_PADRAO
-            ):
+            if hmac.compare_digest(
+                usuario.strip(), USUARIO_PADRAO
+            ) and hmac.compare_digest(senha, SENHA_PADRAO):
                 st.session_state.autenticado = True
                 st.session_state.usuario = USUARIO_PADRAO
                 st.rerun()
