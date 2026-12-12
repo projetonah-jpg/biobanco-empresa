@@ -119,19 +119,29 @@ st.markdown(
         box-shadow: 0 8px 24px rgba(74, 43, 117, 0.15);
     }}
 
-    .biobank-banner h1 {{
-        margin: 0 !important;
-        font-size: clamp(24px, 2.5vw, 36px) !important;
-        font-weight: 750 !important;
-        color: #ffffff !important;
-        text-shadow: 1px 2px 6px rgba(0, 0, 0, 0.5) !important;
-    }}
-
-    .biobank-banner p {{
-        margin: 8px 0 0 0 !important;
-        font-size: 15px !important;
-        color: #ffffff !important;
-        text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.4) !important;
+    .biobank-banner {{
+        width: 100%;
+        min-height: 150px;
+        box-sizing: border-box;
+        background-image:
+            linear-gradient(
+                90deg,
+                rgba(75, 20, 60, 0.12),
+                rgba(100, 20, 85, 0.18)
+            ),
+            url("https://githubusercontent.com");
+        background-size: cover;
+        background-position: center;
+        border-radius: 0 0 18px 18px;
+        margin: 0 0 24px 0;
+        padding: 28px 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: center;
+        text-align: right;
+        color: white;
+        box-shadow: 0 8px 24px rgba(74, 43, 117, 0.15);
     }}
 
     /* Barra Lateral */
@@ -720,33 +730,33 @@ def excluir_amostra(code):
 def mostrar_login():
     if st.session_state.get("autenticado"):
         return True
+
     st.markdown(
-        "🔬BioBankMonitoramento Microbiológico",
+        '<div class="logo-login"><div class="logo-icone">🔬</div><h1>BioBank</h1><p>Monitoramento Microbiológico</p></div>',
         unsafe_allow_html=True,
     )
+
     _, centro, _ = st.columns([1.15, 1, 1.15])
     with centro:
         with st.form("formulario_login"):
             usuario = st.text_input("Usuário", placeholder="Digite seu usuário")
-            senha = st.text_input(
-                "Senha", type="password", placeholder="Digite sua senha"
-            )
-            entrar = st.form_submit_button(
-                "Entrar", type="primary", use_container_width=True
-            )
-            st.markdown(
-                "Acesso restrito ao laboratório de microbiologia.",
-                unsafe_allow_html=True,
-            )
-            if entrar:
-                if hmac.compare_digest(
-                    usuario.strip(), USUARIO_PADRAO
-                ) and hmac.compare_digest(senha, SENHA_PADRAO):
-                    st.session_state.autenticado = True
-                    st.session_state.usuario = USUARIO_PADRAO
-                    st.rerun()
-                else:
-                    st.error("Usuário ou senha inválidos.")
+            senha = st.text_input("Senha", type="password", placeholder="Digite sua senha")
+            entrar = st.form_submit_button("Entrar", type="primary", use_container_width=True)
+
+        st.markdown(
+            '<div class="texto-rodape">Acesso restrito ao laboratório de microbiologia.</div>',
+            unsafe_allow_html=True,
+        )
+
+        if entrar:
+            if hmac.compare_digest(usuario.strip(), USUARIO_PADRAO) and hmac.compare_digest(
+                senha, SENHA_PADRAO
+            ):
+                st.session_state.autenticado = True
+                st.session_state.usuario = USUARIO_PADRAO
+                st.rerun()
+            else:
+                st.error("Usuário ou senha inválidos.")
     return False
 
 
@@ -2656,6 +2666,16 @@ st.markdown(
     <div style="background-color: #f0f7f6; padding: 14px 20px; border-radius: 8px; border-left: 5px solid #16857a; margin-bottom: 20px;">
         <h3 style="color: #16857a; margin: 0;">BIOBANK - NATALIA</h3>
         <p style="color: #555; margin: 4px 0 0 0; font-size: 0.95em;">Gestão integrada de cepas, identificação e armazenamento.</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.markdown(
+    """
+    <div class="biobank-banner">
+        <h1>BIOBANK - NATALIA</h1>
+        <p>Gestão integrada de cepas, identificação e armazenamento.</p>
     </div>
     """,
     unsafe_allow_html=True,
