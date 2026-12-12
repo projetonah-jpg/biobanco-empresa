@@ -1,3 +1,4 @@
+import base64
 import hmac
 import io
 import os
@@ -26,6 +27,14 @@ CAMINHO_BANCO = PASTA_APP / "monitoramento.db"
 
 USUARIO_PADRAO = os.getenv("APP_USERNAME", "Natalia")
 SENHA_PADRAO = os.getenv("APP_PASSWORD", "Natalia@2026")
+
+_img_path = PASTA_APP / "banner_novo.png.jpg"
+BANNER_B64 = (
+    f"data:image/jpeg;base64,{base64.b64encode(_img_path.read_bytes()).decode()}"
+    if _img_path.exists()
+    else ""
+)
+
 
 # ============================================================
 # ESTILO E IDENTIDADE VISUAL UNIFICADA
@@ -94,7 +103,7 @@ st.markdown(
         color: #31333F !important;
     }}
 
-         /* Banner Superior Oficial */
+           /* Banner Superior Oficial */
     .biobank-banner {{
         width: 100%;
         min-height: 150px;
@@ -105,7 +114,8 @@ st.markdown(
                 rgba(75, 20, 60, 0.12),
                 rgba(100, 20, 85, 0.18)
             ),
-            url("https://githubusercontent.com");
+            url("{BANNER_B64}");
+
         background-size: cover;
         background-position: center;
         border-radius: 0 0 18px 18px;
@@ -118,6 +128,10 @@ st.markdown(
         text-align: right;
         color: white;
         box-shadow: 0 8px 24px rgba(74, 43, 117, 0.12);
+    }}
+
+    .biobank-banner h1, .biobank-banner p {{
+        color: #ffffff !important;
     }}
 
 
