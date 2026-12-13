@@ -896,6 +896,22 @@ def excluir_amostra(code):
         conexao.execute("DELETE FROM amostras WHERE code = ?", (code,))
         conexao.commit()
 
+def salvar_amostra(registro):
+    marcadores = ",".join("?" for _ in COLUNAS_AMOSTRA)
+    atualizacoes = ",".join(
+        f"{coluna}=excluded.{coluna}" for coluna in COLUNAS_AMOSTRA if coluna != "code"
+    )
+    sql = f"""
+    INSERT INTO amostras ({",".join(COLUNAS_AMOSTRA)})
+    VALUES ({marcadores})
+    ON CONFLICT(code) DO UPDATE SET
+    {atualizacoes},
+    atualizado_em=CURRENT_TIMESTAMP
+    """
+    valores = [registro.get(coluna, "") for coluna in COLUNAS_AMOSTRA]
+    with conectar() as conexao:
+        conexao.execute(sql, valores)
+
 
 def obter_identificacoes():
     sql_consulta = """
