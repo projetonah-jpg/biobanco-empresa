@@ -632,10 +632,25 @@ class _TursoConn:
 def _obter_conexao_turso(url, token):
     import libsql_client
 
+    class _TursoRow(tuple):
+        def __new__(cls, colunas, valores):
+            obj = super().__new__(cls, valores)
+            obj._colunas = colunas
+            return obj
+
+        def keys(self):
+            return self._colunas
+
+        def __getitem__(self, item):
+            if isinstance(item, str):
+                return super().__getitem__(self._colunas.index(item))
+            return super().__getitem__(item)
+
     class _TursoCursor:
         def __init__(self, client):
             self._client = client
             self.lastrowid = None
+            self.description = None
             self._rows = []
 
         def execute(self, sql, params=()):
@@ -643,7 +658,8 @@ def _obter_conexao_turso(url, token):
             rs = self._client.execute(sql, args)
             self.lastrowid = getattr(rs, "last_insert_rowid", None)
             colunas = list(rs.columns) if getattr(rs, "columns", None) else []
-            self._rows = [dict(zip(colunas, r)) for r in rs.rows] if getattr(rs, "rows", None) else []
+            self.description = [(c, None, None, None, None, None, None) for c in colunas] if colunas else None
+            self._rows = [_TursoRow(colunas, r) for r in rs.rows] if getattr(rs, "rows", None) else []
             return self
 
         def fetchone(self):
