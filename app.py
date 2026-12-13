@@ -3,6 +3,7 @@ import hmac
 import io
 import os
 import sqlite3
+import libsql_client
 from io import BytesIO
 from pathlib import Path
 
@@ -578,11 +579,69 @@ COLUNAS_IDENTIFICACAO = [
 ]
 
 
+class _TursoCursor:
+    def __init__(self, client):
+        self._client = client
+        self.lastrowid = None
+        self._rows = []
+
+    def execute(self, sql, params=()):
+        args = []
+        for p in params:
+            if isinstance(p, memoryview):
+                args.append(bytes(p))
+            else:
+                args.append(p)
+        rs = self._client.execute(sql, args)
+        self.lastrowid = getattr(rs, "last_insert_rowid", None)
+        colunas = list(rs.columns) if getattr(rs, "columns", None) else []
+        self._rows = [dict(zip(colunas, r)) for r in rs.rows] if getattr(rs, "rows", None) else []
+        return self
+
+    def fetchone(self):
+        return self._rows[0] if self._rows else None
+
+    def fetchall(self):
+        return self._rows
+
+
+class _TursoConn:
+    def __init__(self, url, token):
+        http_url = url.replace("libsql://", "https://")
+        self._client = libsql_client.create_client_sync(url=http_url, auth_token=token)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.close()
+
+    def cursor(self):
+        return _TursoCursor(self._client)
+
+    def execute(self, sql, params=()):
+        return self.cursor().execute(sql, params)
+
+    def commit(self):
+        pass
+
+    def close(self):
+        try:
+            self._client.close()
+        except Exception:
+            pass
+
+
 def conectar():
+    url = st.secrets.get("TURSO_DATABASE_URL", "")
+    token = st.secrets.get("TURSO_AUTH_TOKEN", "")
+    if url and token:
+        return _TursoConn(url, token)
     conexao = sqlite3.connect(CAMINHO_BANCO)
     conexao.row_factory = sqlite3.Row
     conexao.execute("PRAGMA foreign_keys = ON")
     return conexao
+
 
 
 def criar_banco():
@@ -626,7 +685,7 @@ def criar_banco():
         for col, tipo in colunas_amostras.items():
             try:
                 conexao.execute(f"ALTER TABLE amostras ADD COLUMN {col} {tipo}")
-            except sqlite3.OperationalError:
+            except Exception:
                 pass
 
         colunas_identificacoes = {
@@ -648,7 +707,7 @@ def criar_banco():
         for col, tipo in colunas_identificacoes.items():
             try:
                 conexao.execute(f"ALTER TABLE identificacoes ADD COLUMN {col} {tipo}")
-            except sqlite3.OperationalError:
+            except Exception:
                 pass
 
         colunas_brutos = {
@@ -666,7 +725,7 @@ def criar_banco():
         for col, tipo in colunas_brutos.items():
             try:
                 conexao.execute(f"ALTER TABLE dados_brutos ADD COLUMN {col} {tipo}")
-            except sqlite3.OperationalError:
+            except Exception:
                 pass
 
         colunas_armazenamento = {
@@ -678,7 +737,7 @@ def criar_banco():
                 conexao.execute(
                     f"ALTER TABLE armazenamento_cepas ADD COLUMN {col} {tipo}"
                 )
-            except sqlite3.OperationalError:
+            except Exception:
                 pass
 
 
