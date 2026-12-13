@@ -579,32 +579,6 @@ COLUNAS_IDENTIFICACAO = [
 ]
 
 
-class _TursoCursor:
-    def __init__(self, client):
-        self._client = client
-        self.lastrowid = None
-        self._rows = []
-
-    def execute(self, sql, params=()):
-        args = []
-        for p in params:
-            if isinstance(p, memoryview):
-                args.append(bytes(p))
-            else:
-                args.append(p)
-        rs = self._client.execute(sql, args)
-        self.lastrowid = getattr(rs, "last_insert_rowid", None)
-        colunas = list(rs.columns) if getattr(rs, "columns", None) else []
-        self._rows = [dict(zip(colunas, r)) for r in rs.rows] if getattr(rs, "rows", None) else []
-        return self
-
-    def fetchone(self):
-        return self._rows[0] if self._rows else None
-
-    def fetchall(self):
-        return self._rows
-
-
 class _TursoConn:
     def __init__(self, url, token):
         http_url = url.replace("libsql://", "https://")
@@ -614,7 +588,7 @@ class _TursoConn:
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        self.close()
+        pass
 
     def cursor(self):
         return _TursoCursor(self._client)
@@ -626,25 +600,28 @@ class _TursoConn:
         pass
 
     def close(self):
-        try:
-            self._client.close()
-        except Exception:
-            pass
+        pass
+
+
+@st.cache_resource
+def _obter_conexao_turso(url, token):
+    return _TursoConn(url, token)
 
 
 def conectar():
     url = st.secrets.get("TURSO_DATABASE_URL", "")
     token = st.secrets.get("TURSO_AUTH_TOKEN", "")
     if url and token:
-        return _TursoConn(url, token)
+        return _obter_conexao_turso(url, token)
     conexao = sqlite3.connect(CAMINHO_BANCO)
     conexao.row_factory = sqlite3.Row
     conexao.execute("PRAGMA foreign_keys = ON")
     return conexao
 
 
-
 def criar_banco():
+    if st.session_state.get("banco_inicializado"):
+        return
     with conectar() as conexao:
         q1 = "CREATE TABLE IF NOT EXISTS amostras (code TEXT PRIMARY KEY, criado_em TEXT DEFAULT CURRENT_TIMESTAMP, atualizado_em TEXT DEFAULT CURRENT_TIMESTAMP);"
         q2 = "CREATE TABLE IF NOT EXISTS identificacoes (code TEXT PRIMARY KEY, criado_em TEXT DEFAULT CURRENT_TIMESTAMP, atualizado_em TEXT DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(code) REFERENCES amostras(code) ON DELETE CASCADE);"
@@ -739,7 +716,7 @@ def criar_banco():
                 )
             except Exception:
                 pass
-
+    st.session_state["banco_inicializado"] = True
 
 def consultar(sql, parametros=()):
     with conectar() as conexao:
