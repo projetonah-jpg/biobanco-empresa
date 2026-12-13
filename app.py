@@ -652,6 +652,7 @@ def _obter_conexao_turso(url, token):
             self.lastrowid = None
             self.description = None
             self._rows = []
+            self._idx = 0
 
         def execute(self, sql, params=()):
             args = [bytes(p) if isinstance(p, memoryview) else p for p in params]
@@ -660,13 +661,30 @@ def _obter_conexao_turso(url, token):
             colunas = list(rs.columns) if getattr(rs, "columns", None) else []
             self.description = [(c, None, None, None, None, None, None) for c in colunas] if colunas else None
             self._rows = [_TursoRow(colunas, r) for r in rs.rows] if getattr(rs, "rows", None) else []
+            self._idx = 0
             return self
 
         def fetchone(self):
-            return self._rows[0] if self._rows else None
+            if self._idx < len(self._rows):
+                row = self._rows[self._idx]
+                self._idx += 1
+                return row
+            return None
+
+        def fetchmany(self, size=None):
+            if size is None:
+                return self.fetchall()
+            res = self._rows[self._idx : self._idx + size]
+            self._idx += len(res)
+            return res
 
         def fetchall(self):
-            return self._rows
+            res = self._rows[self._idx :]
+            self._idx = len(self._rows)
+            return res
+
+        def close(self):
+            pass
 
     class _TursoConn:
         def __init__(self, u, t):
@@ -692,6 +710,7 @@ def _obter_conexao_turso(url, token):
             pass
 
     return _TursoConn(url, token)
+
 
 
 def conectar():
