@@ -630,6 +630,51 @@ class _TursoConn:
 
 @st.cache_resource
 def _obter_conexao_turso(url, token):
+    import libsql_client
+
+    class _TursoCursor:
+        def __init__(self, client):
+            self._client = client
+            self.lastrowid = None
+            self._rows = []
+
+        def execute(self, sql, params=()):
+            args = [bytes(p) if isinstance(p, memoryview) else p for p in params]
+            rs = self._client.execute(sql, args)
+            self.lastrowid = getattr(rs, "last_insert_rowid", None)
+            colunas = list(rs.columns) if getattr(rs, "columns", None) else []
+            self._rows = [dict(zip(colunas, r)) for r in rs.rows] if getattr(rs, "rows", None) else []
+            return self
+
+        def fetchone(self):
+            return self._rows[0] if self._rows else None
+
+        def fetchall(self):
+            return self._rows
+
+    class _TursoConn:
+        def __init__(self, u, t):
+            http_url = u.replace("libsql://", "https://")
+            self._client = libsql_client.create_client_sync(url=http_url, auth_token=t)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc_val, exc_tb):
+            pass
+
+        def cursor(self):
+            return _TursoCursor(self._client)
+
+        def execute(self, sql, params=()):
+            return self.cursor().execute(sql, params)
+
+        def commit(self):
+            pass
+
+        def close(self):
+            pass
+
     return _TursoConn(url, token)
 
 
