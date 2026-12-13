@@ -579,6 +579,32 @@ COLUNAS_IDENTIFICACAO = [
 ]
 
 
+class _TursoCursor:
+    def __init__(self, client):
+        self._client = client
+        self.lastrowid = None
+        self._rows = []
+
+    def execute(self, sql, params=()):
+        args = []
+        for p in params:
+            if isinstance(p, memoryview):
+                args.append(bytes(p))
+            else:
+                args.append(p)
+        rs = self._client.execute(sql, args)
+        self.lastrowid = getattr(rs, "last_insert_rowid", None)
+        colunas = list(rs.columns) if getattr(rs, "columns", None) else []
+        self._rows = [dict(zip(colunas, r)) for r in rs.rows] if getattr(rs, "rows", None) else []
+        return self
+
+    def fetchone(self):
+        return self._rows[0] if self._rows else None
+
+    def fetchall(self):
+        return self._rows
+
+
 class _TursoConn:
     def __init__(self, url, token):
         http_url = url.replace("libsql://", "https://")
