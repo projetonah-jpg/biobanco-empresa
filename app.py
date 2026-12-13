@@ -655,6 +655,8 @@ def _obter_conexao_turso(url, token):
             self._idx = 0
 
         def execute(self, sql, params=()):
+            if not sql.strip().upper().startswith("SELECT"):
+                st.cache_data.clear()
             args = [bytes(p) if isinstance(p, memoryview) else p for p in params]
             rs = self._client.execute(sql, args)
             self.lastrowid = getattr(rs, "last_insert_rowid", None)
@@ -711,8 +713,6 @@ def _obter_conexao_turso(url, token):
 
     return _TursoConn(url, token)
 
-
-
 def conectar():
     url = st.secrets.get("TURSO_DATABASE_URL", "")
     token = st.secrets.get("TURSO_AUTH_TOKEN", "")
@@ -722,7 +722,6 @@ def conectar():
     conexao.row_factory = sqlite3.Row
     conexao.execute("PRAGMA foreign_keys = ON")
     return conexao
-
 
 def criar_banco():
     if st.session_state.get("banco_inicializado"):
@@ -823,36 +822,11 @@ def criar_banco():
                 pass
     st.session_state["banco_inicializado"] = True
 
-
+@st.cache_data(ttl=60, show_spinner=False)
 def consultar(sql, parametros=()):
     with conectar() as conexao:
         linhas = conexao.execute(sql, parametros).fetchall()
         return [dict(linha) for linha in linhas]
-
-
-def salvar_amostra(registro):
-    marcadores = ",".join("?" for _ in COLUNAS_AMOSTRA)
-    atualizacoes = ",".join(
-        f"{coluna}=excluded.{coluna}" for coluna in COLUNAS_AMOSTRA if coluna != "code"
-    )
-    sql = f"""
-    INSERT INTO amostras ({",".join(COLUNAS_AMOSTRA)})
-    VALUES ({marcadores})
-    ON CONFLICT(code) DO UPDATE SET
-    {atualizacoes},
-    atualizado_em=CURRENT_TIMESTAMP
-    """
-    valores = [registro.get(coluna, "") for coluna in COLUNAS_AMOSTRA]
-    with conectar() as conexao:
-        conexao.execute(sql, valores)
-
-
-def excluir_amostra(code):
-    with conectar() as conexao:
-        conexao.execute("DELETE FROM armazenamento_cepas WHERE code = ?", (code,))
-        conexao.execute("DELETE FROM identificacoes WHERE code = ?", (code,))
-        conexao.execute("DELETE FROM amostras WHERE code = ?", (code,))
-        conexao.commit()
 
  
 
