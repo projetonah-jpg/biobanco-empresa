@@ -580,26 +580,7 @@ COLUNAS_IDENTIFICACAO = [
 
 
 
-
-
-def criar_banco():
-    if st.session_state.get("banco_inicializado"):
-        return
-    with conectar() as conexao:
-        q1 = "CREATE TABLE IF NOT EXISTS amostras (code TEXT PRIMARY KEY, criado_em TEXT DEFAULT CURRENT_TIMESTAMP, atualizado_em TEXT DEFAULT CURRENT_TIMESTAMP);"
-        q2 = "CREATE TABLE IF NOT EXISTS identificacoes (code TEXT PRIMARY KEY, criado_em TEXT DEFAULT CURRENT_TIMESTAMP, atualizado_em TEXT DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(code) REFERENCES amostras(code) ON DELETE CASCADE);"
-        q3 = "CREATE TABLE IF NOT EXISTS dados_brutos (id INTEGER PRIMARY KEY AUTOINCREMENT, criado_em TEXT DEFAULT CURRENT_TIMESTAMP);"
-        q4 = """
-        CREATE TABLE IF NOT EXISTS armazenamento_cepas (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            code TEXT UNIQUE,
-            box TEXT,
-            backup_box TEXT,
-            freezer TEXT,
-            storage_date TEXT,
-            analyst TEXT,
-            backup_used TEXT,
-            posicao INTEGER,class _TursoCursor:
+  class _TursoCursor:
     def __init__(self, client):
         self._client = client
         self.lastrowid = None
@@ -664,6 +645,25 @@ def conectar():
     conexao.execute("PRAGMA foreign_keys = ON")
     return conexao
 
+
+def criar_banco():
+    if st.session_state.get("banco_inicializado"):
+        return
+    with conectar() as conexao:
+        q1 = "CREATE TABLE IF NOT EXISTS amostras (code TEXT PRIMARY KEY, criado_em TEXT DEFAULT CURRENT_TIMESTAMP, atualizado_em TEXT DEFAULT CURRENT_TIMESTAMP);"
+        q2 = "CREATE TABLE IF NOT EXISTS identificacoes (code TEXT PRIMARY KEY, criado_em TEXT DEFAULT CURRENT_TIMESTAMP, atualizado_em TEXT DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(code) REFERENCES amostras(code) ON DELETE CASCADE);"
+        q3 = "CREATE TABLE IF NOT EXISTS dados_brutos (id INTEGER PRIMARY KEY AUTOINCREMENT, criado_em TEXT DEFAULT CURRENT_TIMESTAMP);"
+        q4 = """
+        CREATE TABLE IF NOT EXISTS armazenamento_cepas (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            code TEXT UNIQUE,
+            box TEXT,
+            backup_box TEXT,
+            freezer TEXT,
+            storage_date TEXT,
+            analyst TEXT,
+            backup_used TEXT,
+            posicao INTEGER,
             posicao_backup INTEGER
         );
         """
@@ -745,6 +745,7 @@ def conectar():
                 pass
     st.session_state["banco_inicializado"] = True
 
+
 def consultar(sql, parametros=()):
     with conectar() as conexao:
         linhas = conexao.execute(sql, parametros).fetchall()
@@ -775,6 +776,7 @@ def excluir_amostra(code):
         conexao.execute("DELETE FROM amostras WHERE code = ?", (code,))
         conexao.commit()
 
+ 
 
 # ============================================================
 # LOGIN
