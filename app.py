@@ -579,8 +579,7 @@ COLUNAS_IDENTIFICACAO = [
 ]
 
 
-
-  class _TursoCursor:
+class _TursoCursor:
     def __init__(self, client):
         self._client = client
         self.lastrowid = None
@@ -604,7 +603,6 @@ COLUNAS_IDENTIFICACAO = [
 
     def fetchall(self):
         return self._rows
-
 
 class _TursoConn:
     def __init__(self, url, token):
