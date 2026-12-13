@@ -889,6 +889,14 @@ def obter_amostras():
     return pd.DataFrame(dados)
 
 
+def excluir_amostra(code):
+    with conectar() as conexao:
+        conexao.execute("DELETE FROM armazenamento_cepas WHERE code = ?", (code,))
+        conexao.execute("DELETE FROM identificacoes WHERE code = ?", (code,))
+        conexao.execute("DELETE FROM amostras WHERE code = ?", (code,))
+        conexao.commit()
+
+
 def obter_identificacoes():
     sql_consulta = """
         SELECT
