@@ -595,7 +595,11 @@ class _TursoCursor:
         rs = self._client.execute(sql, args)
         self.lastrowid = getattr(rs, "last_insert_rowid", None)
         colunas = list(rs.columns) if getattr(rs, "columns", None) else []
-        self._rows = [dict(zip(colunas, r)) for r in rs.rows] if getattr(rs, "rows", None) else []
+        self._rows = (
+            [dict(zip(colunas, r)) for r in rs.rows]
+            if getattr(rs, "rows", None)
+            else []
+        )
         return self
 
     def fetchone(self):
@@ -603,6 +607,7 @@ class _TursoCursor:
 
     def fetchall(self):
         return self._rows
+
 
 class _TursoConn:
     def __init__(self, url, token):
@@ -661,8 +666,16 @@ def _obter_conexao_turso(url, token):
             rs = self._client.execute(sql, args)
             self.lastrowid = getattr(rs, "last_insert_rowid", None)
             colunas = list(rs.columns) if getattr(rs, "columns", None) else []
-            self.description = [(c, None, None, None, None, None, None) for c in colunas] if colunas else None
-            self._rows = [_TursoRow(colunas, r) for r in rs.rows] if getattr(rs, "rows", None) else []
+            self.description = (
+                [(c, None, None, None, None, None, None) for c in colunas]
+                if colunas
+                else None
+            )
+            self._rows = (
+                [_TursoRow(colunas, r) for r in rs.rows]
+                if getattr(rs, "rows", None)
+                else []
+            )
             self._idx = 0
             return self
 
@@ -713,6 +726,7 @@ def _obter_conexao_turso(url, token):
 
     return _TursoConn(url, token)
 
+
 def conectar():
     url = st.secrets.get("TURSO_DATABASE_URL", "")
     token = st.secrets.get("TURSO_AUTH_TOKEN", "")
@@ -722,6 +736,7 @@ def conectar():
     conexao.row_factory = sqlite3.Row
     conexao.execute("PRAGMA foreign_keys = ON")
     return conexao
+
 
 def criar_banco():
     if st.session_state.get("banco_inicializado"):
@@ -822,13 +837,13 @@ def criar_banco():
                 pass
     st.session_state["banco_inicializado"] = True
 
+
 @st.cache_data(ttl=60, show_spinner=False)
 def consultar(sql, parametros=()):
     with conectar() as conexao:
         linhas = conexao.execute(sql, parametros).fetchall()
         return [dict(linha) for linha in linhas]
 
- 
 
 # ============================================================
 # LOGIN
@@ -895,6 +910,7 @@ def excluir_amostra(code):
         conexao.execute("DELETE FROM identificacoes WHERE code = ?", (code,))
         conexao.execute("DELETE FROM amostras WHERE code = ?", (code,))
         conexao.commit()
+
 
 def salvar_amostra(registro):
     marcadores = ",".join("?" for _ in COLUNAS_AMOSTRA)
